@@ -117,7 +117,7 @@ export default function IntegrationsPage() {
         <p className="muted text-sm mt-2">В демо ключ учебный и никуда не отправляется.</p>
       </div>
       <div className="card p-4">
-        <div className="display text-xl mb-2">Сайт flexpadel.ru / Tilda</div>
+        <div className="display text-xl mb-2">Сайт клуба / Tilda</div>
         <pre className="text-sm whitespace-pre-wrap muted">{SNIPPET}</pre>
         <button
           className="btn btn-accent mt-3"
