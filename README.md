@@ -1,2 +1,12 @@
-# flex-padel-demo
-Static browser demo of Flex Padel CRM with invented data
+# Flex Padel CRM — статическое демо
+
+Браузерная демонстрация CRM без сервера и без входа. Все клиенты, брони, оплаты и звонки выдуманы.
+
+Сборка:
+
+```bash
+npm install
+npm run build
+```
+
+Готовые файлы лежат в `out/`. На GitHub Pages сайт открывается по адресу `/flex-padel-demo/`.
