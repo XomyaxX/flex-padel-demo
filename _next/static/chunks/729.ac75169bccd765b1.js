@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[729],{4729:(n,e,t)=>{t.d(e,{confirmAction:()=>i});function i(n){return new Promise(e=>{window.dispatchEvent(new CustomEvent("fp-confirm",{detail:{text:n,resolve:e}}))})}}}]);

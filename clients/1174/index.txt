@@ -1,0 +1,31 @@
+1:"$Sreact.fragment"
+2:I[4960,["619","static/chunks/619-ba102abea3e3d0e4.js","907","static/chunks/907-17d4ba7d7597436c.js","172","static/chunks/172-16c0e59e4f5860c4.js","177","static/chunks/app/layout-1782d50767f93d4a.js"],"MockBoot"]
+3:I[2235,["619","static/chunks/619-ba102abea3e3d0e4.js","907","static/chunks/907-17d4ba7d7597436c.js","172","static/chunks/172-16c0e59e4f5860c4.js","177","static/chunks/app/layout-1782d50767f93d4a.js"],"AppShell"]
+4:I[9766,[],""]
+5:I[8924,[],""]
+6:I[1959,[],"ClientPageRoot"]
+7:I[2165,["345","static/chunks/app/clients/%5Bid%5D/page-d7e206135e9a86dd.js"],"default"]
+a:I[4431,[],"OutletBoundary"]
+c:I[5278,[],"AsyncMetadataOutlet"]
+e:I[4431,[],"ViewportBoundary"]
+10:I[4431,[],"MetadataBoundary"]
+11:"$Sreact.suspense"
+13:I[7150,[],""]
+:HL["/flex-padel-demo/_next/static/media/07f0d0991c204e49-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/182c86d2a59c914e-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/3b2a65bc67cf51e8-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/794d29e41a12b5c4-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/7f06be3f780a819a-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/86f65e8637cc94e3-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/8760c4774489e4ba-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/88bf4b3847941340-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/99adbc1ad871a018-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/media/b0f8859c87993579-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/flex-padel-demo/_next/static/css/1255f3f4e7f4747f.css","style"]
+0:{"P":null,"b":"wrowV97FdvK18BTarshxS","p":"/flex-padel-demo","c":["","clients","1174",""],"i":false,"f":[[["",{"children":["clients",{"children":[["id","1174","d"],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/flex-padel-demo/_next/static/css/1255f3f4e7f4747f.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"ru","data-theme":"light","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){try{var t=localStorage.getItem(\"fp-theme\");if(t!==\"light\"&&t!==\"dark\")t=\"light\";document.documentElement.dataset.theme=t;}catch(e){}})();"}}]}],["$","body",null,{"className":"__variable_3596d8 __variable_a5b8b6 __variable_3b7e67 antialiased","children":["$","$L2",null,{"children":["$","$L3",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]]}]]}],{"children":["clients",["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["id","1174","d"],["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$L6",null,{"Component":"$7","searchParams":{},"params":{"id":"1174"},"promises":["$@8","$@9"]}],null,["$","$La",null,{"children":["$Lb",["$","$Lc",null,{"promise":"$@d"}]]}]]}],{},null,false]},null,false]},null,false]},null,false],["$","$1","h",{"children":[null,[["$","$Le",null,{"children":"$Lf"}],["$","meta",null,{"name":"next-size-adjust","content":""}]],["$","$L10",null,{"children":["$","div",null,{"hidden":true,"children":["$","$11",null,{"fallback":null,"children":"$L12"}]}]}]]}],false]],"m":"$undefined","G":["$13",[]],"s":false,"S":true}
+8:{}
+9:"$0:f:0:1:2:children:2:children:2:children:1:props:children:0:props:params"
+f:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+b:null
+d:{"metadata":[["$","title","0",{"children":"Flex Padel CRM · демо"}],["$","meta","1",{"name":"description","content":"Статическое демо CRM Flex Padel. Все данные выдуманы."}]],"error":null,"digest":"$undefined"}
+12:"$d:metadata"
