@@ -1,3 +1,6 @@
+import { naturalLevels } from "./league";
+import { offerFor } from "./rec-copy";
+import { seasonFromDate } from "./season";
 import { quote } from "./pricing";
 import { addDays, dateOf, minutesOf, omskParts, todayOmsk } from "./time";
 import {
@@ -615,7 +618,7 @@ function shortClient(id: number) {
 }
 const LEAGUE: { players: LeaguePlayer[]; matches: { id: string; score: string; status: string; a: string; b: string }[] } = {
   players: (["bronze", "silver", "gold", "elite"] as const).flatMap((division, divisionIndex) =>
-    LEVELS[division]!.map((level, index) => {
+    naturalLevels(LEVELS[division]!, divisionIndex + 1).map((level, index) => {
       const clientId = divisionIndex * 16 + index + 1;
       const who = shortClient(clientId);
       return { clientId, name: who.name, initials: who.initials, level, division, points: 48 - index * 2, matches: 8 + (index % 9), calibrated: index % 5 !== 0, trend: index % 3 === 0 ? -1 : 1, streak: index % 4 === 0 ? 3 : 0 };
@@ -656,21 +659,24 @@ const REC_OFFERS = [
   { slot: "следующая бронь", court: "любой корт", price: "час в подарок" },
   { slot: "чт 19:00", court: "Корт 2, Комарова", price: "2 800 ₽" },
 ];
-const RECS = REC_LABELS.flatMap((label, typeIndex) => [0, 1].map((copy) => {
-  const index = typeIndex * 2 + copy;
-  const who = shortClient(index + 3);
+const RECS = REC_LABELS.flatMap((label, typeIndex) => [0, 1].map((nth) => {
+  const index = typeIndex * 2 + nth;
+  const clientId = index + 3;
+  const who = shortClient(clientId);
+  const client = getStore().clients.find((row) => row.id === clientId) ?? getStore().clients[0]!;
+  const copy = offerFor(REC_TYPES[typeIndex] as Parameters<typeof offerFor>[0], client, todayOmsk());
   return {
     id: `demo-rec-${index + 1}`,
     clientName: who.name,
     initials: who.initials,
     type: REC_TYPES[typeIndex],
     typeLabel: label,
-    reason: REC_REASONS[typeIndex]!,
+    reason: copy.reason,
     score: 74 + (index % 20),
     channel: index % 3 === 0 ? "app" : index % 3 === 1 ? "telegram" : "sms",
     status: ["draft", "draft", "approved", "auto", "sent", "shown", "clicked", "booked"][index % 8]!,
-    payload: REC_OFFERS[typeIndex],
-    preview: REC_REASONS[typeIndex]!,
+    payload: copy.payload,
+    preview: copy.reason,
     prevStatus: "",
   };
 }));
@@ -709,7 +715,7 @@ function leagueApi(method: string, query: URLSearchParams, body: Record<string, 
     return ok({ ok: true });
   }
   return ok({
-    season: { name: "Сезон осень 2026", round: "Декабрь", progress: 100 },
+    season: seasonFromDate(todayOmsk()),
     bounds: { bronzeMax: 2.4, silverMax: 3.4, goldMax: 4.9 },
     players: LEAGUE.players,
     matches: LEAGUE.matches,

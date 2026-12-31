@@ -125,3 +125,8 @@ export function winnerFromScore(score: string): "a" | "b" | null {
   if (wonA === wonB) return null;
   return wonA > wonB ? "a" : "b";
 }
+
+export function naturalLevels(levels: number[], salt: number) {
+  const copy = [...levels];
+  return copy.map((_, index) => copy[(index * 5 + salt) % copy.length]!);
+}
