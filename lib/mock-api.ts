@@ -582,6 +582,12 @@ function handle(method: string, url: string, body: Record<string, unknown>): Res
     }
   }
 
+  if (path === "/api/league" || path.startsWith("/api/league")) return leagueApi(method, query, body);
+  if (path === "/api/recommendations") return recApi(method, body);
+  if (path === "/api/recommendation-rules") return recRules(method, body);
+  if (path === "/api/recommendation-metrics") return recMetrics();
+  if (path === "/api/llm") return ok({ configured: false, model: "шаблон", baseHost: "", lastError: "", fallback: "Ключ не задан, тексты собраны по шаблону." });
+
   if (path.startsWith("/api/integrations/") || path === "/api/v1/keys" || path === "/api/import") {
     if (path === "/api/v1/keys") return ok({ token: "demo-key-not-a-secret", note: "Учебный ключ, никуда не отправляется." });
     if (path === "/api/import") return ok({ mapping: {}, report: { total: 0, create: 0, merge: 0, visits: 0, duplicates: 0, invalid: 0 } });
@@ -594,6 +600,100 @@ function handle(method: string, url: string, body: Record<string, unknown>): Res
   }
 
   return fail(`Нет обработчика ${method} ${path}`, 404);
+}
+
+type LeaguePlayer = { clientId: number; name: string; level: number; division: string; points: number; matches: number; calibrated: boolean };
+const LEAGUE: { players: LeaguePlayer[]; matches: { id: string; score: string; status: string; a: string; b: string }[] } = {
+  players: Array.from({ length: 16 }, (_, index) => {
+    const level = Math.round((1.6 + index * 0.3) * 10) / 10;
+    const division = level <= 2.4 ? "bronze" : level <= 3.4 ? "silver" : level <= 4.9 ? "gold" : "elite";
+    return { clientId: index + 1, name: `Игрок Пример ${index + 1}`, level, division, points: 40 - index, matches: 6 + (index % 8), calibrated: index % 8 >= 4 };
+  }),
+  matches: [
+    { id: "dm-1", score: "6-4 6-3", status: "pending", a: "Игрок Пример 1", b: "Игрок Пример 2" },
+    { id: "dm-2", score: "6-0 6-0", status: "disputed", a: "Игрок Пример 3", b: "Игрок Пример 4" },
+  ],
+};
+const REC_LABELS = ["Привычное время", "Дешёвое окно", "Партнёр по уровню", "Матч для повышения", "Приглашение на турнир", "Тренировка", "Аренда", "Абонемент", "День рождения −25%", "SPA на 3 часа", "Приведи друга", "Вернуть клиента"];
+const RECS = REC_LABELS.map((label, index) => ({
+  id: `demo-rec-${index + 1}`,
+  clientName: `Игрок Пример ${index + 1}`,
+  typeLabel: label,
+  reason: `Учебная причина: ${label}. Данные выдуманы.`,
+  score: 55 + index * 3,
+  channel: index % 2 ? "telegram" : "app",
+  status: index < 6 ? "draft" : "sent",
+  preview: `Клиент увидит приглашение «${label}». Сообщение никуда не отправляется.`,
+}));
+const RULES = REC_LABELS.map((label, index) => ({ type: `t${index}`, label, autoApprove: index % 3 === 0, weeklyCap: 3 }));
+
+function leagueApi(method: string, query: URLSearchParams, body: Record<string, unknown>): Result {
+  if (method === "GET" && query.get("clientId")) {
+    const id = Number(query.get("clientId"));
+    const player = LEAGUE.players.find((row) => row.clientId === id) ?? LEAGUE.players[0];
+    return ok({
+      clientId: id,
+      level: player.level,
+      division: player.division,
+      points: player.points,
+      badges: player.calibrated ? ["Калибровка пройдена"] : ["Серия побед"],
+      history: [
+        { at: "2026-10-04", level: Math.max(0, player.level - 0.3) },
+        { at: "2026-11-12", level: Math.max(0, player.level - 0.1) },
+        { at: "2026-12-18", level: player.level },
+      ],
+    });
+  }
+  if (method === "POST") {
+    if (body.action === "result") {
+      LEAGUE.matches.unshift({ id: `dm-${Date.now()}`, score: String(body.score ?? "6-4 6-3"), status: "pending", a: String(body.playerA), b: String(body.playerB) });
+    }
+    if (body.action === "confirm" || body.action === "resolve") {
+      const match = LEAGUE.matches.find((row) => row.id === body.id);
+      if (match) match.status = "confirmed";
+    }
+    if (body.action === "dispute") {
+      const match = LEAGUE.matches.find((row) => row.id === body.id);
+      if (match) match.status = "disputed";
+    }
+    return ok({ ok: true });
+  }
+  return ok({
+    season: { name: "Сезон осень 2026", round: "Декабрь", progress: 100 },
+    bounds: { bronzeMax: 2.4, silverMax: 3.4, goldMax: 4.9 },
+    players: LEAGUE.players,
+    matches: LEAGUE.matches,
+    flags: [{ kind: "pattern", detail: "Счёт 6-0 6-0 повторился 2 раза" }],
+    pairs: [{ name: "Игрок Пример 1 / Игрок Пример 2", points: 28 }],
+  });
+}
+
+function recApi(method: string, body: Record<string, unknown>): Result {
+  if (method === "PATCH") {
+    const ids = Array.isArray(body.ids) ? body.ids.map(String) : body.id ? [String(body.id)] : [];
+    for (const row of RECS) if (ids.includes(row.id) && body.status) row.status = String(body.status);
+    return ok({ ok: true });
+  }
+  return ok({ rows: RECS });
+}
+
+function recRules(method: string, body: Record<string, unknown>): Result {
+  if (method === "PATCH") {
+    const rule = RULES.find((row) => row.type === body.type);
+    if (rule) {
+      rule.autoApprove = Boolean(body.autoApprove);
+      rule.weeklyCap = Number(body.weeklyCap ?? rule.weeklyCap);
+    }
+  }
+  return ok({ quiet: "22:00–09:00", rules: RULES });
+}
+
+function recMetrics(): Result {
+  return ok({
+    conversion: RULES.slice(0, 4).map((rule, index) => ({ type: rule.type, label: rule.label, sent: 10 + index, booked: 2 + index })),
+    revenue: 18600,
+    utilizationLift: 4,
+  });
 }
 
 function standingsOf(tournamentId: string) {

@@ -29,9 +29,13 @@ export default function ClientCardPage() {
   const [notes, setNotes] = useState("");
   const [tag, setTag] = useState("");
   const [tgCode, setTgCode] = useState("");
+  const [league, setLeague] = useState<{ level: number; division: string; points: number; badges: string[]; history: { at: string; level: number }[] } | null>(null);
 
-  const load = () =>
-    api<{ client: ClientRow & { tags?: string[]; deleted_at?: string | null }; bookings: Booking[]; upcoming: Booking[]; memberships: Member[]; tournaments: Tour[] }>(
+  const load = () => {
+    api<{ level: number; division: string; points: number; badges: string[]; history: { at: string; level: number }[] }>(`/api/league?clientId=${id}`)
+      .then(setLeague)
+      .catch(() => undefined);
+    return api<{ client: ClientRow & { tags?: string[]; deleted_at?: string | null }; bookings: Booking[]; upcoming: Booking[]; memberships: Member[]; tournaments: Tour[] }>(
       `/api/clients/${id}`,
     ).then((r) => {
       setClient(r.client);
@@ -41,6 +45,7 @@ export default function ClientCardPage() {
       setTournaments(r.tournaments ?? []);
       setNotes(r.client.notes ?? "");
     });
+  };
 
   useEffect(() => {
     load();
@@ -170,6 +175,18 @@ export default function ClientCardPage() {
             </div>
           ))}
         </div>
+      </div>
+      <div className="card p-4">
+        <div className="display text-xl mb-2">Лига</div>
+        {league ? (
+          <>
+            <div>Уровень {league.level.toFixed(1)} · {league.division} · {league.points} очк.</div>
+            <div className="flex flex-wrap gap-2 my-2">{league.badges.map((badge) => <span key={badge} className="badge">{badge}</span>)}</div>
+            <svg viewBox="0 0 240 64" className="w-full h-16" role="img" aria-label="История уровня">
+              <polyline fill="none" stroke="var(--accent)" strokeWidth="2" points={league.history.map((point, index) => `${(index / Math.max(1, league.history.length - 1)) * 230 + 4},${60 - (point.level / 7) * 52}`).join(" ")} />
+            </svg>
+          </>
+        ) : <div className="muted">Лига для этого клиента ещё не открыта.</div>}
       </div>
       <div className="card p-4">
         <div className="display text-xl mb-2">Турниры</div>
