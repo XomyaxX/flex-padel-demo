@@ -183,9 +183,13 @@ export default function ClientCardPage() {
           <>
             <div>Уровень {league.level.toFixed(1)} · {DIVISION_LABEL[league.division] ?? league.division} · {league.points} очк.</div>
             <div className="flex flex-wrap gap-2 my-2">{league.badges.map((badge) => <span key={badge} className="badge">{badge}</span>)}</div>
-            <svg viewBox="0 0 240 64" className="w-full h-16" role="img" aria-label="История уровня">
-              <polyline fill="none" stroke="var(--accent)" strokeWidth="2" points={league.history.map((point, index) => `${(index / Math.max(1, league.history.length - 1)) * 230 + 4},${60 - (point.level / 7) * 52}`).join(" ")} />
+            <svg viewBox="0 0 240 72" className="w-full h-20" role="img" aria-label="История уровня">
+              <polyline fill="none" stroke="var(--accent)" strokeWidth="2.5" points={league.history.map((point, index) => `${(index / Math.max(1, league.history.length - 1)) * 220 + 10},${62 - (point.level / 7) * 50}`).join(" ")} />
+              {league.history.map((point, index) => (
+                <circle key={point.at} cx={(index / Math.max(1, league.history.length - 1)) * 220 + 10} cy={62 - (point.level / 7) * 50} r="3" fill="var(--accent-ink)" stroke="var(--accent)" />
+              ))}
             </svg>
+            <div className="muted text-sm">{league.history.map((point) => `${point.at}: ${point.level.toFixed(2)}`).join(" · ")}</div>
           </>
         ) : <div className="muted">Лига для этого клиента ещё не открыта.</div>}
       </div>

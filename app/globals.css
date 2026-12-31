@@ -751,6 +751,35 @@ body.is-dragging * {
   }
 }
 
+.avatar {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 28%, var(--surface-2));
+  font-size: 11px;
+  font-weight: 700;
+}
+.zone-up { background: color-mix(in srgb, #1f8a4c 12%, var(--surface)); }
+.zone-down { background: color-mix(in srgb, #b42318 10%, var(--surface)); }
+.trend-up { color: #1f8a4c; }
+.trend-down { color: #b42318; }
+.chip { border-radius: 999px; padding: 2px 8px; font-size: 12px; background: var(--surface-2); }
+.chip-draft { background: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+.chip-auto, .chip-approved { background: color-mix(in srgb, #1f8a4c 18%, var(--surface)); }
+.chip-sent, .chip-shown, .chip-clicked { background: color-mix(in srgb, #175cd3 16%, var(--surface)); }
+.chip-booked { background: color-mix(in srgb, #1f8a4c 28%, var(--surface)); }
+.chip-declined, .chip-expired, .chip-ignored { background: color-mix(in srgb, #b42318 14%, var(--surface)); }
+.type-dot { display: inline-flex; width: 24px; height: 24px; border-radius: 8px; align-items: center; justify-content: center; background: var(--surface-2); }
+.rec-card { transition: transform 180ms ease, opacity 180ms ease; }
+.rec-out { opacity: 0; transform: translateX(24px); }
+.phone { border: 1px solid var(--line); border-radius: 28px; padding: 12px; background: var(--bg-2); min-height: 220px; }
+.phone-bar { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.bubble { background: var(--surface); border-radius: 16px 16px 16px 4px; padding: 12px; box-shadow: var(--shadow); }
+.toast { position: fixed; right: 16px; bottom: 84px; z-index: 40; display: flex; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; box-shadow: var(--shadow); }
+
 .app-main { padding-bottom: 20px; }
 .mobile-nav { height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
 nextjs-portal { display: none !important; }
