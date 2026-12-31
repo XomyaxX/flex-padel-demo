@@ -602,30 +602,79 @@ function handle(method: string, url: string, body: Record<string, unknown>): Res
   return fail(`Нет обработчика ${method} ${path}`, 404);
 }
 
-type LeaguePlayer = { clientId: number; name: string; level: number; division: string; points: number; matches: number; calibrated: boolean };
+type LeaguePlayer = { clientId: number; name: string; initials: string; level: number; division: string; points: number; matches: number; calibrated: boolean; trend: number; streak: number };
+const LEVELS: Record<string, number[]> = {
+  bronze: [1.7, 1.8, 1.9, 2.0, 2.0, 2.1, 2.1, 2.2, 2.2, 2.3, 2.3, 2.3, 2.4, 2.4, 2.4, 2.4],
+  silver: [2.5, 2.6, 2.6, 2.7, 2.7, 2.8, 2.8, 2.9, 2.9, 3.0, 3.0, 3.1, 3.2, 3.2, 3.3, 3.4],
+  gold: [3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.6, 4.7, 4.8, 4.9],
+  elite: [5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4, 6.6],
+};
+function shortClient(id: number) {
+  const client = getStore().clients.find((row) => row.id === id) ?? getStore().clients[0]!;
+  return { name: `${client.first_name} ${client.last_name.slice(0, 1)}.`, initials: `${client.first_name.slice(0, 1)}${client.last_name.slice(0, 1)}` };
+}
 const LEAGUE: { players: LeaguePlayer[]; matches: { id: string; score: string; status: string; a: string; b: string }[] } = {
-  players: Array.from({ length: 16 }, (_, index) => {
-    const level = Math.round((1.6 + index * 0.3) * 10) / 10;
-    const division = level <= 2.4 ? "bronze" : level <= 3.4 ? "silver" : level <= 4.9 ? "gold" : "elite";
-    return { clientId: index + 1, name: `Игрок Пример ${index + 1}`, level, division, points: 40 - index, matches: 6 + (index % 8), calibrated: index % 8 >= 4 };
-  }),
+  players: (["bronze", "silver", "gold", "elite"] as const).flatMap((division, divisionIndex) =>
+    LEVELS[division]!.map((level, index) => {
+      const clientId = divisionIndex * 16 + index + 1;
+      const who = shortClient(clientId);
+      return { clientId, name: who.name, initials: who.initials, level, division, points: 48 - index * 2, matches: 8 + (index % 9), calibrated: index % 5 !== 0, trend: index % 3 === 0 ? -1 : 1, streak: index % 4 === 0 ? 3 : 0 };
+    }),
+  ),
   matches: [
-    { id: "dm-1", score: "6-4 6-3", status: "pending", a: "Игрок Пример 1", b: "Игрок Пример 2" },
-    { id: "dm-2", score: "6-0 6-0", status: "disputed", a: "Игрок Пример 3", b: "Игрок Пример 4" },
+    { id: "dm-1", score: "6-4 6-3", status: "pending", a: shortClient(17).name, b: shortClient(19).name },
+    { id: "dm-2", score: "6-0 6-0", status: "disputed", a: shortClient(21).name, b: shortClient(23).name },
   ],
 };
+const REC_TYPES = ["usual_slot", "cheap_window", "partner", "league_match", "tournament", "coach", "rental", "membership", "birthday", "spa", "friend", "winback"];
 const REC_LABELS = ["Привычное время", "Дешёвое окно", "Партнёр по уровню", "Матч для повышения", "Приглашение на турнир", "Тренировка", "Аренда", "Абонемент", "День рождения −25%", "SPA на 3 часа", "Приведи друга", "Вернуть клиента"];
-const RECS = REC_LABELS.map((label, index) => ({
-  id: `demo-rec-${index + 1}`,
-  clientName: `Игрок Пример ${index + 1}`,
-  typeLabel: label,
-  reason: `Учебная причина: ${label}. Данные выдуманы.`,
-  score: 55 + index * 3,
-  channel: index % 2 ? "telegram" : "app",
-  status: index < 6 ? "draft" : "sent",
-  preview: `Клиент увидит приглашение «${label}». Сообщение никуда не отправляется.`,
+const REC_REASONS = [
+  "Играет по вт и чт 19:00, 11 визитов за 2 месяца; слот вт 19:00 Корт 3 свободен",
+  "Обычно берёт вечер, но дважды приходил в будни днём; окно 22:30–23:30 дешевле на 800 ₽",
+  "Уровень рядом, ищет пару на субботу; свободный партнёр уже есть в этом дивизионе",
+  "До зоны повышения 4 очка, в дивизионе есть соперник с близким уровнем",
+  "Уровень подходит под микст в субботу, прошлый турнир закрыл в четвертьфинале",
+  "После трёх поражений подряд уровень просел; группа в среду 18:00 ещё набирается",
+  "В прошлый визит брал ракетку напрокат, бронь на пятницу 20:00 уже стоит",
+  "За 2 месяца 9 оплат по разовому тарифу; пакет 10 часов выходит дешевле примерно на 4 200 ₽",
+  "День рождения через 6 дней, прошлый год брал корт; скидка 25% на бронь",
+  "После турнира в воскресенье можно добавить 3 часа SPA, слот после 16:00 свободен",
+  "Приходит один, в анкете отметил, что ищет компанию; бонус за друга ещё не использован",
+  "Последний визит 46 дней назад, раньше играл раз в неделю по четвергам",
+];
+const REC_OFFERS = [
+  { slot: "вт 19:00", court: "Корт 3, Комарова", price: "2 800 ₽" },
+  { slot: "сегодня 22:30", court: "Корт 1, 24-я линия", price: "2 000 ₽" },
+  { slot: "сб 11:00", court: "Корт 2, Комарова", price: "открытый матч" },
+  { slot: "чт 20:00", court: "Корт 4, Комарова", price: "матч лиги" },
+  { slot: "сб 10:00", court: "Комарова", price: "1 500 ₽" },
+  { slot: "ср 18:00", court: "группа, Комарова", price: "1 200 ₽" },
+  { slot: "пт 20:00", court: "Корт 5, 24-я линия", price: "400 ₽" },
+  { slot: "пакет 10 часов", court: "оба филиала", price: "24 000 ₽" },
+  { slot: "на этой неделе", court: "любой корт", price: "−25%" },
+  { slot: "вс 16:00", court: "SPA, Комарова", price: "входит в визит" },
+  { slot: "следующая бронь", court: "любой корт", price: "час в подарок" },
+  { slot: "чт 19:00", court: "Корт 2, Комарова", price: "2 800 ₽" },
+];
+const RECS = REC_LABELS.flatMap((label, typeIndex) => [0, 1].map((copy) => {
+  const index = typeIndex * 2 + copy;
+  const who = shortClient(index + 3);
+  return {
+    id: `demo-rec-${index + 1}`,
+    clientName: who.name,
+    initials: who.initials,
+    type: REC_TYPES[typeIndex],
+    typeLabel: label,
+    reason: REC_REASONS[typeIndex]!,
+    score: 74 + (index % 20),
+    channel: index % 3 === 0 ? "app" : index % 3 === 1 ? "telegram" : "sms",
+    status: ["draft", "draft", "approved", "auto", "sent", "shown", "clicked", "booked"][index % 8]!,
+    payload: REC_OFFERS[typeIndex],
+    preview: REC_REASONS[typeIndex]!,
+    prevStatus: "",
+  };
 }));
-const RULES = REC_LABELS.map((label, index) => ({ type: `t${index}`, label, autoApprove: index % 3 === 0, weeklyCap: 3 }));
+const RULES = REC_LABELS.map((label, index) => ({ type: REC_TYPES[index], label, autoApprove: index % 3 === 0, weeklyCap: 3 }));
 
 function leagueApi(method: string, query: URLSearchParams, body: Record<string, unknown>): Result {
   if (method === "GET" && query.get("clientId")) {
@@ -646,7 +695,8 @@ function leagueApi(method: string, query: URLSearchParams, body: Record<string, 
   }
   if (method === "POST") {
     if (body.action === "result") {
-      LEAGUE.matches.unshift({ id: `dm-${Date.now()}`, score: String(body.score ?? "6-4 6-3"), status: "pending", a: String(body.playerA), b: String(body.playerB) });
+      const nameOf = (id: unknown) => LEAGUE.players.find((player) => player.clientId === Number(id))?.name ?? String(id);
+      LEAGUE.matches.unshift({ id: `dm-${Date.now()}`, score: String(body.score ?? "6-4 6-3"), status: "pending", a: nameOf(body.playerA), b: nameOf(body.playerB) });
     }
     if (body.action === "confirm" || body.action === "resolve") {
       const match = LEAGUE.matches.find((row) => row.id === body.id);
@@ -664,15 +714,19 @@ function leagueApi(method: string, query: URLSearchParams, body: Record<string, 
     players: LEAGUE.players,
     matches: LEAGUE.matches,
     flags: [{ kind: "pattern", detail: "Счёт 6-0 6-0 повторился 2 раза" }],
-    pairs: [{ name: "Игрок Пример 1 / Игрок Пример 2", points: 28 }],
+    pairs: [{ name: `${shortClient(17).name} / ${shortClient(19).name}`, points: 28 }, { name: `${shortClient(21).name} / ${shortClient(23).name}`, points: 22 }],
   });
 }
 
 function recApi(method: string, body: Record<string, unknown>): Result {
   if (method === "PATCH") {
     const ids = Array.isArray(body.ids) ? body.ids.map(String) : body.id ? [String(body.id)] : [];
-    for (const row of RECS) if (ids.includes(row.id) && body.status) {
-      row.status = String(body.status);
+    for (const row of RECS) if (ids.includes(row.id)) {
+      if (body.undo && row.prevStatus) row.status = row.prevStatus;
+      else if (body.status) {
+        row.prevStatus = row.status;
+        row.status = String(body.status);
+      }
       if (typeof body.reason === "string" && body.reason.trim()) row.reason = body.reason.trim();
     }
     return ok({ ok: true });
@@ -693,8 +747,10 @@ function recRules(method: string, body: Record<string, unknown>): Result {
 
 function recMetrics(): Result {
   return ok({
-    conversion: RULES.slice(0, 4).map((rule, index) => ({ type: rule.type, label: rule.label, sent: 10 + index, booked: 2 + index })),
-    revenue: 18600,
+    labelled: true,
+    demoData: true,
+    conversion: RULES.map((rule, index) => ({ type: rule.type, label: rule.label, sent: 18 + index, booked: 4 + (index % 5) })),
+    revenue: 42800,
     utilizationLift: 4,
   });
 }
