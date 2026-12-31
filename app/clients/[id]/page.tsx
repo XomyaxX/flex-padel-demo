@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { dateOf, formatMoney, formatTime, ruDate } from "@/lib/time";
 import { SEGMENT_LABEL, type Booking, type ClientRow } from "@/lib/types";
 
+const DIVISION_LABEL: Record<string, string> = { bronze: "Бронза", silver: "Серебро", gold: "Золото", elite: "Flex Elite" };
 const DAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
 const PAY: Record<string, string> = { paid: "оплачено", prepaid: "предоплата", debt: "долг", refund: "возврат" };
 
@@ -180,7 +181,7 @@ export default function ClientCardPage() {
         <div className="display text-xl mb-2">Лига</div>
         {league ? (
           <>
-            <div>Уровень {league.level.toFixed(1)} · {league.division} · {league.points} очк.</div>
+            <div>Уровень {league.level.toFixed(1)} · {DIVISION_LABEL[league.division] ?? league.division} · {league.points} очк.</div>
             <div className="flex flex-wrap gap-2 my-2">{league.badges.map((badge) => <span key={badge} className="badge">{badge}</span>)}</div>
             <svg viewBox="0 0 240 64" className="w-full h-16" role="img" aria-label="История уровня">
               <polyline fill="none" stroke="var(--accent)" strokeWidth="2" points={league.history.map((point, index) => `${(index / Math.max(1, league.history.length - 1)) * 230 + 4},${60 - (point.level / 7) * 52}`).join(" ")} />

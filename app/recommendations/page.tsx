@@ -21,6 +21,7 @@ export default function RecommendationsPage() {
   const [active, setActive] = useState(0);
   const [picked, setPicked] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [draftReason, setDraftReason] = useState("");
 
   const load = useCallback(() => api<{ rows: Row[] }>("/api/recommendations").then((data) => setRows(data.rows)), []);
   useEffect(() => {
@@ -32,16 +33,18 @@ export default function RecommendationsPage() {
     if (!target.length) return;
     setError("");
     try {
-      await api("/api/recommendations", { method: "PATCH", body: JSON.stringify({ ids: target, status }) });
+      await api("/api/recommendations", { method: "PATCH", body: JSON.stringify({ ids: target, status, reason: ids ? undefined : draftReason }) });
       setPicked([]);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Не получилось");
     }
-  }, [active, load, rows]);
+  }, [active, draftReason, load, rows]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
+      if (tag === "TEXTAREA" || tag === "INPUT") return;
       if (event.key === "j") setActive((value) => Math.min(rows.length - 1, value + 1));
       if (event.key === "k") setActive((value) => Math.max(0, value - 1));
       if (event.key === "a") decide("approved").catch(() => undefined);
@@ -52,6 +55,9 @@ export default function RecommendationsPage() {
   }, [decide, rows.length]);
 
   const current = rows[active];
+  useEffect(() => {
+    setDraftReason(current?.reason ?? "");
+  }, [current?.id, current?.reason]);
 
   return (
     <div className="p-4 flex flex-col gap-4 page-in">
@@ -102,6 +108,9 @@ export default function RecommendationsPage() {
           <div className="display text-xl">Симулятор</div>
           <div className="muted text-sm">Так сообщение увидит клиент. Доставка в приложение, Telegram и SMS пока учебная.</div>
           <div className="rounded-2xl bg-[var(--bg-2)] p-4 min-h-32">{current?.preview ?? "Выберите карточку"}</div>
+          <label className="text-sm muted">Текст для клиента
+            <textarea className="mt-1 w-full rounded-xl border border-[var(--line)] bg-transparent p-2" rows={3} value={draftReason} onChange={(event) => setDraftReason(event.target.value)} />
+          </label>
           <button className="btn btn-accent" onClick={() => decide("approved")}>Подтвердить</button>
           <button className="btn btn-ghost" onClick={() => decide("declined")}>Отклонить</button>
         </div>

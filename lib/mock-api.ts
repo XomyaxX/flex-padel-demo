@@ -671,7 +671,10 @@ function leagueApi(method: string, query: URLSearchParams, body: Record<string, 
 function recApi(method: string, body: Record<string, unknown>): Result {
   if (method === "PATCH") {
     const ids = Array.isArray(body.ids) ? body.ids.map(String) : body.id ? [String(body.id)] : [];
-    for (const row of RECS) if (ids.includes(row.id) && body.status) row.status = String(body.status);
+    for (const row of RECS) if (ids.includes(row.id) && body.status) {
+      row.status = String(body.status);
+      if (typeof body.reason === "string" && body.reason.trim()) row.reason = body.reason.trim();
+    }
     return ok({ ok: true });
   }
   return ok({ rows: RECS });
